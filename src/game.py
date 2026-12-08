@@ -5,6 +5,7 @@ with step, and can be written to a JSON string and loaded back from it.
 Front ends read its attributes to draw the view and the sidebar.
 """
 
+import binascii
 import json
 
 import level
@@ -660,7 +661,7 @@ class Game:
             "message": self.message,
             "level seed": self.level_seed,
             "player": list(self.player),
-            "revealed": bytes(revealed).hex(),
+            "revealed": binascii.hexlify(revealed).decode(),
             "monsters": [list(monster) for monster in self.monsters],
             "floor potions": [list(potion) for potion in self.potions_on_floor],
             "powerup": list(self.powerup),
@@ -696,7 +697,7 @@ class Game:
         game.level = generate_level(game.depth, game.level_seed)
 
         game.revealed = bytearray(game.level.width * game.level.height)
-        packed = bytes.fromhex(saved["revealed"])
+        packed = binascii.unhexlify(saved["revealed"])
         for index in range(len(game.revealed)):
             game.revealed[index] = (packed[index >> 3] >> (index & 7)) & 1
         game.monsters = [list(monster) for monster in saved["monsters"]]

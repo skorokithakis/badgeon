@@ -51,6 +51,13 @@ screens shown, the power pin and the saved files:
 
     uv run tools/check_badger_micropython.py micropython/ports/unix/build-standard/micropython
 
+The MCH2022 front end gets the same treatment from
+`tools/check_mch2022_micropython.py`, using `tools/mch2022_board.py` to
+stand in for BadgePython's `display`, `buttons`, `mch22`, and
+non-overwriting FATFS `os.rename()`:
+
+    uv run tools/check_mch2022_micropython.py micropython/ports/unix/build-standard/micropython
+
 `tools/play.py` opens a desktop window (pygame) that shows the game
 scaled up three times, drawn by the same `src/render.py` as the badge
 uses. Arrow keys move, space or enter is the action, `N` starts a new
@@ -147,4 +154,22 @@ Flashing the Pimoroni "with Badger OS" image puts the factory software back:
    from the releases of <https://github.com/pimoroni/badger2040>.
 2. Hold BOOT and plug in the badge, as when flashing MicroPython.
 3. Copy the `.uf2` file onto the `RPI-RP2` drive.
+
+## Deploying to the MCH2022 badge
+
+The MCH2022 front end lives in `mch2022/` so `src/*.py` stays untouched for
+the Badger 2040 W. With [badgeteam/mch2022-tools](https://github.com/badgeteam/mch2022-tools)
+and a Python AppFS image installed from the Hatchery:
+
+    python3 filesystem_create_directory.py /internal/apps/python/badgeon
+    for f in src/game.py src/level.py src/render.py src/tiles.py src/*.gs8 mch2022/*; do
+        python3 filesystem_push.py "$f" "/internal/apps/python/badgeon/$(basename "$f")"
+    done
+    python3 exit.py
+
+The game keeps `save.json` and `best.txt` inside `/internal/apps/python/badgeon/`
+(removing a damaged `save.json` or `best.txt` with `filesystem_remove.py`
+clears a broken save without reinstalling the app). Badges still running
+launcher firmware `< 2.0.1` use `mch2022-tools/fsoverbus/webusb_fat_mkdir.py`
+and `mch2022-tools/fsoverbus/webusb_fat_push.py` targeting `/flash/apps/python/badgeon/`.
 

@@ -1,0 +1,11 @@
+{
+  "device": "mch2022",
+  "type": "python",
+  "category": "Games",
+  "slug": "badgeon",
+  "name": "Badgeon",
+  "description": "A small eight-level roguelike.",
+  "author": "Stavros Korokithakis",
+  "version": 1,
+  "license": "AGPL-3.0-only"
+}
